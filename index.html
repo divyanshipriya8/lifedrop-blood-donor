@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeDrop - Blood Donor | Divyanshi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#fff1f2;padding:15px}
+.header{background:#dc2626;color:white;padding:20px;border-radius:15px;text-align:center}
+.header h1{font-size:26px}.header p{font-size:13px;margin-top:5px;opacity:.9}
+.card{background:white;padding:16px;border-radius:14px;margin-top:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+input,select{width:100%;padding:11px;margin:6px 0;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px}
+label{font-size:13px;font-weight:bold;color:#333}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;color:white;background:#dc2626;margin-top:8px}
+.btn-green{background:#16a34a}
+.filter{display:flex;gap:8px}
+.filter select{flex:1}
+.donor{border-left:5px solid #16a34a;padding:12px;background:#f9fafb;border-radius:10px;margin-top:10px}
+.donor.off{border-left-color:#9ca3af;opacity:.6}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;color:white}
+.badge-yes{background:#16a34a}.badge-no{background:#6b7280}
+.small{font-size:13px;color:#555;margin:4px 0}
+.actions{display:flex;gap:8px;margin-top:8px}
+.actions a{flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:8px;font-size:14px;font-weight:bold;color:white}
+.call{background:#2563eb}.wa{background:#25D366}
+.toggle{padding:6px 10px;border:none;border-radius:20px;font-size:12px;cursor:pointer;font-weight:bold}
+.footer{text-align:center;font-size:12px;color:#888;margin:20px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🩸 LifeDrop</h1>
+<p>Rohtas ka apna Blood Donor Network<br>Made by Divyanshi Priya</p>
+</div>
+
+<!-- ADD DONOR -->
+<div class="card">
+<h3>➕ Donor Bano / Register Karo</h3>
+<input id="name" placeholder="Apna Naam - Ex: Divyanshi">
+<input id="phone" placeholder="Phone - 10 digit - Ex: 9876543210">
+<div class="filter">
+<select id="blood">
+<option value="">Blood Group Chuno</option>
+<option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+</select>
+<select id="locality">
+<option value="">Locality Chuno</option>
+<option>Sasaram</option><option>Dehri</option><option>Bikramganj</option><option>Nokha</option><option>Chenari</option><option>Other</option>
+</select>
+</div>
+<label><input type="checkbox" id="avail" checked style="width:auto"> Main Abhi Available Hu - Blood Dene Ke Liye</label>
+<button class="btn" onclick="addDonor()">Donor Add Karo ❤️</button>
+</div>
+
+<!-- SEARCH -->
+<div class="card">
+<h3>🔍 Blood Chahiye? Yaha Search Karo</h3>
+<div class="filter">
+<select id="fBlood" onchange="render()">
+<option value="">Sab Blood Group</option>
+<option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+</select>
+<select id="fLocality" onchange="render()">
+<option value="">Sab Locality</option>
+<option>Sasaram</option><option>Dehri</option><option>Bikramganj</option><option>Nokha</option><option>Chenari</option><option>Other</option>
+</select>
+</div>
+<label><input type="checkbox" id="onlyAvail" checked onchange="render()" style="width:auto"> Sirf Available Donor Dikhao</label>
+</div>
+
+<div id="list"></div>
+<p class="footer">Emergency me turant Call / WhatsApp karo.<br>LifeDrop • Rohtas, Bihar • By Divyanshi Priya</p>
+
+<script>
+let donors = JSON.parse(localStorage.getItem('lifedrop') || '[]');
+// Default demo data - taaki pehli baar khali na lage
+if(donors.length===0){
+donors=[
+{name:"Rahul Kumar",phone:"9876543210",blood:"O+",locality:"Sasaram",available:true},
+{name:"Priya Singh",phone:"9123456789",blood:"A+",locality:"Dehri",available:true},
+{name:"Aman Verma",phone:"9988776655",blood:"B+",locality:"Sasaram",available:false}
+];
+save();
+}
+function save(){localStorage.setItem('lifedrop',JSON.stringify(donors));}
+function addDonor(){
+let name=document.getElementById('name').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let blood=document.getElementById('blood').value;
+let locality=document.getElementById('locality').value;
+let available=document.getElementById('avail').checked;
+if(!name||!phone||!blood||!locality){alert('Please saare fields bharo!');return;}
+if(phone.length!==10){alert('10 digit number dalo');return;}
+donors.unshift({name,phone,blood,locality,available});
+save();render();
+document.getElementById('name').value='';document.getElementById('phone').value='';
+alert('Thank You '+name+'! Aap Donor List me add ho gaye ❤️');
+}
+function toggleAvail(i){
+donors[i].available=!donors[i].available;save();render();
+}
+function delDonor(i){
+if(confirm('Delete karna hai?')){donors.splice(i,1);save();render();}
+}
+function render(){
+let fb=document.getElementById('fBlood').value;
+let fl=document.getElementById('fLocality').value;
+let only=document.getElementById('onlyAvail').checked;
+let html='';
+let filtered=donors.filter(d=>{
+if(fb && d.blood!==fb) return false;
+if(fl && d.locality!==fl) return false;
+if(only && !d.available) return false;
+return true;
+});
+if(filtered.length===0){html='<div class="card" style="text-align:center">Koi donor nahi mila 😔<br><small>Filter change karke dekho ya khud register karo</small></div>';}
+filtered.forEach((d)=>{
+let realIndex=donors.indexOf(d);
+html+=`<div class="donor ${d.available?'':'off'}">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b style="font-size:17px">${d.name}</b>
+<span class="badge ${d.available?'badge-yes':'badge-no'}">${d.available?'● AVAILABLE':'○ NOT AVAILABLE'}</span>
+</div>
+<p class="small">🩸 Blood: <b style="color:#dc2626;font-size:16px">${d.blood}</b> &nbsp; 📍 ${d.locality}</p>
+<p class="small">📞 +91 ${d.phone}</p>
+<div class="actions">
+<a class="call" href="tel:+91${d.phone}">📞 Call</a>
+<a class="wa" href="https://wa.me/91${d.phone}?text=${encodeURIComponent('Namaste! Mujhe '+d.blood+' blood ki zarurat hai. LifeDrop se number mila. Kya aap donate kar sakte hain?')}">💬 WhatsApp</a>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button class="toggle" style="background:#e0e7ff" onclick="toggleAvail(${realIndex})">${d.available?'Available OFF Karo':'Available ON Karo'}</button>
+<button class="toggle" style="background:#fee2e2" onclick="delDonor(${realIndex})">Delete</button>
+</div>
+</div>`;
+});
+document.getElementById('list').innerHTML='<div class="card"><b>'+filtered.length+' Donor Mile</b></div>'+html;
+}
+render();
+</script>
+</body>
+</html>
